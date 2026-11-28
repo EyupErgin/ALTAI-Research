@@ -2,8 +2,8 @@ name: Global Files
 
 on:
   # UTC 04:41, 10:41, 16:41, 22:41 = İstanbul 07:41, 13:41, 19:41, 01:41.
-  # schedule:
-  #   - cron: "41 4,10,16,22 * * *"
+  schedule:
+    - cron: "41 4,10,16,22 * * *"
   workflow_dispatch:
     inputs:
       until:
