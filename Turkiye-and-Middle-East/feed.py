@@ -569,7 +569,6 @@ def classify(batch: list[dict], existing_events: list[dict], system: str) -> dic
         resp = _api("/messages", {
             "model": _model(),
             "max_tokens": MAX_TOKENS,
-            "temperature": 0,
             "system": system,
             "messages": messages,
         })
