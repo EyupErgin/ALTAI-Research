@@ -1,9 +1,9 @@
 name: Türkiye and Middle East
 
 on:
-  # Cron onaydan sonra açılacak. UTC 04:17, 10:17, 16:17, 22:17 = İstanbul 07:17, 13:17, 19:17, 01:17.
-  # schedule:
-  #   - cron: "17 4,10,16,22 * * *"
+  # UTC 04:17, 10:17, 16:17, 22:17 = İstanbul 07:17, 13:17, 19:17, 01:17.
+  schedule:
+    - cron: "17 4,10,16,22 * * *"
   workflow_dispatch:
     inputs:
       until:
