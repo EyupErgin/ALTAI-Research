@@ -2,8 +2,8 @@ name: China and Pacific
 
 on:
   # UTC 04:29, 10:29, 16:29, 22:29 = İstanbul 07:29, 13:29, 19:29, 01:29.
-  # schedule:
-  #   - cron: "29 4,10,16,22 * * *"
+  schedule:
+    - cron: "29 4,10,16,22 * * *"
   workflow_dispatch:
     inputs:
       until:
