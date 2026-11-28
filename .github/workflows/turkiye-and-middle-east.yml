@@ -1,0 +1,48 @@
+name: Türkiye and Middle East
+
+on:
+  # Cron onaydan sonra açılacak. UTC 04:17, 10:17, 16:17, 22:17 = İstanbul 07:17, 13:17, 19:17, 01:17.
+  # schedule:
+  #   - cron: "17 4,10,16,22 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: turkiye-and-middle-east
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install feedparser==6.0.11
+
+      - name: Feed ve Koordinatör
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python Turkiye-and-Middle-East/feed.py
+
+      - name: Commit
+        run: |
+          git add -A Turkiye-and-Middle-East
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Türkiye and Middle East: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 5
+          done
+          exit 1
