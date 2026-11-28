@@ -49,7 +49,7 @@ START_FROM = "2026-11-28T12:00"   # İstanbul saati. Bu andan önce yayımlanan 
 STRIP_PARAMS = [
     "utm_*", "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid",
     "mc_cid", "mc_eid", "cmpid", "ito", "at_*", "_ga", "_gl", "ref_src",
-    "igshid", "ncid", "sr_share", "smid", "ocid", "taid", "mkt_tok", "traffic_source", "plink", "cooper",
+    "igshid", "ncid", "sr_share", "smid", "ocid", "taid", "mkt_tok", "traffic_source", "plink", "cooper", "rss",
 ]
 
 # Koordinatör
@@ -217,7 +217,7 @@ def title_case(text: str, lang: str) -> str:
     words = [k for k, t in enumerate(tokens) if any(ch.isalpha() for ch in t)]
     if not words:
         return text
-    last = words[-1]
+    last = max(k for k, t in enumerate(tokens) if any(ch.isalnum() for ch in t))  # son kelime (sayı da olabilir)
     out, force = [], True
     for k, tok in enumerate(tokens):
         lead, core, trail = _split_core(tok)
