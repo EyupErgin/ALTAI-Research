@@ -52,17 +52,20 @@ STRIP_PARAMS = [
 # Koordinatör
 ANTHROPIC_URL = "https://api.anthropic.com/v1"
 ANTHROPIC_VERSION = "2023-06-01"
-MODEL = "claude-haiku-5-5"        # yoksa en güncel Haiku seçilir
-MAX_TOKENS = 8000
-THINKING = {"type": "disabled"}   # Haiku 5.5'te düşünme varsayılan açık; çıktı bütçesini yemesin
-EFFORT = "low"                    # "disabled" sadece high ve altındaki effort'ta kabul ediliyor
+MODEL = "claude-sonnet-5-5"       # yoksa en güncel Sonnet seçilir
+MODEL_FAMILY = "sonnet"
+EFFORT = "medium"                 # "medium" ya da "high"; ölçümle belirlenecek
+MAX_TOKENS = 32000                # Sonnet 5.5'te düşünme kapatılamıyor; düşünme + cevap bu sınırın içinde
 BATCH_SIZE = 80                   # Koordinatör'e bir çağrıda giden başlık sayısı
 EXISTING_EVENT_DAYS = 2           # existing_events: son kaç günde haber almış olaylar
-API_TIMEOUT_SECONDS = 120
+API_TIMEOUT_SECONDS = 300
 
 HERE = Path(__file__).resolve().parent
 COORDINATOR_PATH = HERE / "coordinator.md"
 STATE_PATH = HERE / ".state.json"
+OUT_OF_SCOPE_DIR = HERE / "Out-Of-Scope"
+FRONT_CODE = "OD"
+FRONT_TITLE = "Turkiye and Middle East"
 
 SECTIONS = [
     "Türkiye",
@@ -72,6 +75,7 @@ SECTIONS = [
     "Suriye ve Irak",
     "Yemen ve Kızıldeniz",
     "Körfez Ülkeleri",
+    "Enerji ve Petrol",
     "Emin Değilim",
 ]
 IRRELEVANT = "Alakasız"
@@ -398,17 +402,19 @@ _SM = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 _NEWS = "{http://www.google.com/schemas/sitemap-news/0.9}"
 
 
-def _iso_utc(text: str, tz: ZoneInfo) -> datetime | None:
+def _iso_utc(text: str, tz: ZoneInfo) -> tuple[datetime | None, bool]:
+    """(UTC zaman, saat var mı). Sadece tarih verilmişse o günün başı döner ve saat yok sayılır."""
     text = (text or "").strip()
     if not text:
-        return None
+        return None, False
     try:
         if len(text) == 10:
-            return datetime.combine(date.fromisoformat(text), datetime.min.time(), tzinfo=tz).astimezone(timezone.utc)
+            d = datetime.combine(date.fromisoformat(text), datetime.min.time(), tzinfo=tz)
+            return d.astimezone(timezone.utc), False
         dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
-        return None
-    return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+        return None, False
+    return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(timezone.utc), True
 
 
 def parse_sitemap(data: bytes, tz: ZoneInfo) -> list[dict]:
@@ -422,11 +428,13 @@ def parse_sitemap(data: bytes, tz: ZoneInfo) -> list[dict]:
     for u in root.iter(_SM + "url"):
         loc, news = (u.findtext(_SM + "loc") or "").strip(), u.find(_NEWS + "news")
         if loc and news is not None:
+            published, has_time = _iso_utc(news.findtext(_NEWS + "publication_date") or "", tz)
             out.append({
                 "title": news.findtext(_NEWS + "title") or "",
                 "link": loc,
                 "guid": "",
-                "published": _iso_utc(news.findtext(_NEWS + "publication_date") or "", tz),
+                "published": published,
+                "date_only": published is not None and not has_time,
             })
     return out
 
@@ -475,10 +483,10 @@ def _model() -> str:
         if "HTTP 404" not in str(e):
             raise
         models = _api("/models?limit=100").get("data", [])
-        haiku = [m["id"] for m in models if "haiku" in m["id"]]  # liste en yeniden eskiye
-        if not haiku:
-            raise CoordinatorError(f"{MODEL} yok ve başka Haiku bulunamadı")
-        _model_cache = haiku[0]
+        family = [m["id"] for m in models if MODEL_FAMILY in m["id"]]  # liste en yeniden eskiye
+        if not family:
+            raise CoordinatorError(f"{MODEL} yok ve başka {MODEL_FAMILY} modeli bulunamadı")
+        _model_cache = family[0]
         print(f"Uyarı: {MODEL} bulunamadı, {_model_cache} kullanılıyor.", file=sys.stderr)
     return _model_cache
 
@@ -571,7 +579,6 @@ def classify(batch: list[dict], existing_events: list[dict], system: str) -> dic
         resp = _api("/messages", {
             "model": _model(),
             "max_tokens": MAX_TOKENS,
-            "thinking": THINKING,
             "output_config": {"effort": EFFORT},
             "system": system,
             "messages": messages,
@@ -638,48 +645,88 @@ def prune(state: dict, window_start: date) -> None:
     state["events"] = {k: v for k, v in state["events"].items() if k in used}
 
 
-def render(state: dict, window_start: date) -> list[Path]:
+def _cell(text: str) -> str:
+    return text.replace("|", "/").replace("\n", " ")
+
+
+def _table(rows: list[tuple[str, list[str]]]) -> str:
+    """rows: (sıralama anahtarı, [tarih, saat, kaynak, başlık, url]) — en yeniden en eskiye."""
+    lines = ["| Tarih | Saat | Kaynak | Başlık | URL |", "|---|---|---|---|---|"]
+    for _, cols in sorted(rows, key=lambda x: x[0], reverse=True):
+        lines.append("| " + " | ".join(_cell(c) for c in cols) + " |")
+    return "\n".join(lines) + "\n"
+
+
+def _write(path: Path, text: str, changed: list[Path]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.write_text(text, encoding="utf-8")
+        changed.append(path)
+
+
+def render(state: dict, window_start: date, today: date, tz: ZoneInfo) -> list[Path]:
+    def hhmm(r: dict) -> str:
+        return datetime.fromisoformat(r["utc"].replace("Z", "+00:00")).astimezone(tz).strftime("%H:%M")
+
     by_uid = {r["uid"]: r for r in state["items"]}
     members: dict[str, list[dict]] = {}
     for r in state["items"]:
         if r.get("event"):
             members.setdefault(r["event"], []).append(r)
-    days: dict[str, dict[str, list[tuple[str, str]]]] = {}
+    days: dict[str, dict[str, list]] = {}
+    oos: dict[str, list] = {}
     for ev, recs in members.items():
         info = state["events"][ev]
         rep = by_uid.get(info["rep"]) or min(recs, key=lambda r: r["utc"])
         first = min(recs, key=lambda r: r["utc"])
         others = sorted({r["source"] for r in recs} - {rep["source"]})
         sources = " · ".join([rep["source"]] + others)
-        line = f"{first['day']} | {sources} | {rep['title']} | {rep['url']}"
-        days.setdefault(first["day"], {}).setdefault(info["section"], []).append((first["utc"], line))
+        cols = [first["day"], hhmm(first), sources, rep["title"], rep["url"]]
+        days.setdefault(first["day"], {}).setdefault(info["section"], []).append((first["utc"], cols))
     for r in state["items"]:
+        cols = [r["day"], hhmm(r), r["source"], r["title"], r["url"]]
         if r["status"] == "unclassified" and (not r["filter"] or r["kw"]):
-            line = f"{r['day']} | {r['source']} | {r['title']} | {r['url']}"
-            days.setdefault(r["day"], {}).setdefault(UNCLASSIFIED, []).append((r["utc"], line))
-    # Pencerede olup artık hiç satırı kalmayan gün dosyası boşaltılır.
-    for path in HERE.glob("*_Report.md"):
-        day = path.name.split("_")[0]
+            days.setdefault(r["day"], {}).setdefault(UNCLASSIFIED, []).append((r["utc"], cols))
+        elif r["status"] == "classified" and r["section"] == IRRELEVANT:
+            oos.setdefault(r["day"], []).append((r["utc"], cols))
+
+    def in_window(day: str) -> bool:
         try:
-            in_window = parse_day(day) >= window_start
+            return parse_day(day) >= window_start
         except ValueError:
-            continue
-        if in_window and day not in days:
-            days[day] = {}
-    changed = []
+            return False
+
+    # Pencerede olup artık hiç satırı kalmayan günler de yeniden yazılır.
+    for path in HERE.glob("*_Report.md"):
+        d = path.name.split("_")[0]
+        if in_window(d):
+            days.setdefault(d, {})
+    for path in OUT_OF_SCOPE_DIR.glob("*_Out-Of-Scope.md"):
+        d = path.name.split("_")[0]
+        if in_window(d):
+            oos.setdefault(d, [])
+
+    changed: list[Path] = []
     for day, secs in days.items():
-        if parse_day(day) < window_start:
+        if not in_window(day):
             continue
-        parts = []
+        stage = "Devam Ediyor" if parse_day(day) >= today else "Çalışma Tamamlandı"
+        parts = [
+            f"# {day} - {FRONT_TITLE} Reports\n",
+            "| | |\n|---|---|\n"
+            f"| **Çalışma Kodu** | {FRONT_CODE}-{day} |\n"
+            f"| **Çalışma Aşaması** | {stage} |\n",
+            "---\n",
+        ]
         for sec in FILE_ORDER:
-            rows = sorted(secs.get(sec, []), reverse=True)
-            if rows:
-                parts.append(f"## {sec}\n\n" + "\n".join(l for _, l in rows) + "\n")
-        text = "\n".join(parts)
-        path = HERE / f"{day}_Report.md"
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
-            path.write_text(text, encoding="utf-8")
-            changed.append(path)
+            if secs.get(sec):
+                parts.append(f"## {sec}\n\n" + _table(secs[sec]))
+        _write(HERE / f"{day}_Report.md", "\n".join(parts), changed)
+    for day, rows in oos.items():
+        if not in_window(day):
+            continue
+        text = f"# {day} - {FRONT_TITLE} Out-Of-Scope\n\n" + (_table(rows) if rows else "")
+        _write(OUT_OF_SCOPE_DIR / f"{day}_Out-Of-Scope.md", text, changed)
     return changed
 
 
@@ -720,6 +767,10 @@ def main() -> int:
             if not title or not link:
                 continue
             when = e["published"] or now
+            if e.get("date_only"):
+                # Sadece tarih var: tarih korunur, saat olarak tarama saati kullanılır.
+                local = datetime.combine(when.astimezone(tz).date(), now.astimezone(tz).time(), tzinfo=tz)
+                when = local.astimezone(timezone.utc)
             if when > now + tol:
                 when = now
             day = when.astimezone(tz).date()
@@ -785,7 +836,7 @@ def main() -> int:
                 state["events"][ev] = {"section": it["section"], "rep": rep["uid"]}
 
     save_state(state)
-    changed = render(state, window_start)
+    changed = render(state, window_start, today, tz)
 
     dist: dict[str, int] = {}
     for r in pending:

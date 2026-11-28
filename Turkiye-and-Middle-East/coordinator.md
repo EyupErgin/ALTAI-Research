@@ -28,6 +28,7 @@ Use these strings exactly.
 | Suriye ve Irak | Syria's and Iraq's own balance: Damascus, Baghdad, the Iraqi Kurdish Regional Government in Erbil, the SDF, armed groups, foreign forces, the U.S. presence |
 | Yemen ve Kızıldeniz | The Houthis, the Saudi–Houthi war, shipping in the Red Sea and Bab el-Mandeb |
 | Körfez Ülkeleri | Saudi Arabia, the UAE, Qatar and Oman: defense, arms purchases, U.S. bases, mediation, energy infrastructure, their military presence abroad (Sudan, Libya, the Horn of Africa) |
+| Enerji ve Petrol | The oil and gas market: prices, OPEC+ decisions and output, energy supply and export flows, energy deals and pipelines |
 | Emin Değilim | The headline may belong to the front, but it does not say enough to place it |
 | Alakasız | Not this front |
 
@@ -36,11 +37,12 @@ Use these strings exactly.
 - A Turkish operation in Syria or Iraq goes to "Türkiye". When Damascus, Baghdad or Erbil acts, the headline goes to "Suriye ve Irak". If both are involved, it goes to the section of the actor that acted.
 - A strike between Iran and Israel or the United States goes to "İran Savaşı ve Hürmüz". What happens inside Iran's nuclear program or regime goes to "İran Nükleer Programı".
 - Other news from Gaza and the West Bank (daily incidents, humanitarian reports) is "Alakasız".
+- An attack on energy infrastructure or shipping goes to the section of the conflict it belongs to. Prices, OPEC+ decisions, output, supply and export flows go to "Enerji ve Petrol".
 
 **"Alakasız" also covers:**
 
 - Ukraine and Russia; Europe's and NATO's own agenda; China and the Pacific.
-- The oil price or OPEC+ decisions as such; global sanctions regimes as such.
+- Global sanctions regimes as such.
 - Local news in the region with no security, political or energy side: crime, weather, culture, sport, lifestyle, consumer and business promotion.
 - Anything outside the region.
 
@@ -83,6 +85,6 @@ Return only JSON, with no text before or after it:
 ```
 
 - Every id appears exactly once.
-- `section` is one of the nine strings above.
+- `section` is one of the ten strings above.
 - `event` is an id from `existing_events`, a new key (`n1`, `n2`, …), or `null` for "Alakasız".
 - `new_events` maps every new key to the id of the headline that represents the event. Choose the headline that states the event most plainly and completely.
