@@ -49,7 +49,7 @@ START_FROM = "2026-11-28T12:00"   # İstanbul saati. Bu andan önce yayımlanan 
 STRIP_PARAMS = [
     "utm_*", "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid",
     "mc_cid", "mc_eid", "cmpid", "ito", "at_*", "_ga", "_gl", "ref_src",
-    "igshid", "ncid", "sr_share", "smid", "ocid", "taid", "mkt_tok", "traffic_source",
+    "igshid", "ncid", "sr_share", "smid", "ocid", "taid", "mkt_tok", "traffic_source", "plink", "cooper",
 ]
 
 # Koordinatör
@@ -90,7 +90,7 @@ FILE_ORDER = SECTIONS  # Koordinatör çalışamazsa başlıklar gün dosyasına
 # Kaynaklar
 #   (ad, tür, adres, dil, aktif, not)
 #   tür: "rss" (RSS 2.0, Atom, RDF) ya da "sitemap" (Google News sitemap)
-#   dil: "en" ya da "tr" (Title Case kuralı; başka dillerde harflere dokunulmaz)
+#   dil: "en", "tr" ya da başka bir dil kodu (Title Case sadece en ve tr için; diğerlerinde harflere dokunulmaz)
 # =============================================================================
 
 SOURCES = [
@@ -217,6 +217,8 @@ def title_case(text: str, lang: str) -> str:
        - İngilizcede ilk ve son kelime, Türkçede ilk kelime, ve iki noktadan sonraki ilk kelime büyük başlar.
        - Tireden sonra küçük harfle başlayan parça büyür ("US-led" → "US-Led"), Arapça önekler hariç.
        - Kesme işaretinden sonrası değişmez; istisna listesindeki kelimelere dokunulmaz."""
+    if lang not in ("en", "tr"):  # Korece, Çince, Japonca vb.: harflere dokunulmaz
+        return text
     minor = TR_MINOR if lang == "tr" else EN_MINOR
     tokens = text.split(" ")
     words = [k for k, t in enumerate(tokens) if any(ch.isalpha() for ch in t)]
