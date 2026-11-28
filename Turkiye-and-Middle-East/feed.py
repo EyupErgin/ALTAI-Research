@@ -54,6 +54,8 @@ ANTHROPIC_URL = "https://api.anthropic.com/v1"
 ANTHROPIC_VERSION = "2023-06-01"
 MODEL = "claude-haiku-5-5"        # yoksa en güncel Haiku seçilir
 MAX_TOKENS = 8000
+THINKING = {"type": "disabled"}   # Haiku 5.5'te düşünme varsayılan açık; çıktı bütçesini yemesin
+EFFORT = "low"                    # "disabled" sadece high ve altındaki effort'ta kabul ediliyor
 BATCH_SIZE = 80                   # Koordinatör'e bir çağrıda giden başlık sayısı
 EXISTING_EVENT_DAYS = 2           # existing_events: son kaç günde haber almış olaylar
 API_TIMEOUT_SECONDS = 120
@@ -569,6 +571,8 @@ def classify(batch: list[dict], existing_events: list[dict], system: str) -> dic
         resp = _api("/messages", {
             "model": _model(),
             "max_tokens": MAX_TOKENS,
+            "thinking": THINKING,
+            "output_config": {"effort": EFFORT},
             "system": system,
             "messages": messages,
         })
@@ -585,7 +589,7 @@ def classify(batch: list[dict], existing_events: list[dict], system: str) -> dic
             errs.append("cevap max_tokens sınırında kesildi")
         if not errs:
             return parsed
-        last_err = "; ".join(errs[:5])
+        last_err = "; ".join(errs[:5]) + f" · çıktı {resp.get('usage', {}).get('output_tokens', 0)} token, metin başı: {text[:120]!r}"
         print(f"Koordinatör cevabı denetimden geçmedi (deneme {attempt + 1}): {last_err}", file=sys.stderr)
     raise CoordinatorError("denetimden geçmedi: " + last_err)
 
