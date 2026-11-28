@@ -42,6 +42,9 @@ DELAY_SECONDS = 1.5               # iki istek arası bekleme
 USER_AGENT = "ALTAI-Feed/1.0 (+https://github.com/EyupErgin/ALTAI-Research)"
 RESPECT_ROBOTS = True
 FUTURE_TOLERANCE_MINUTES = 10     # bundan ileri tarihli haber çekildiği güne yazılır
+START_FROM = "2026-11-28T12:00"   # İstanbul saati. Bu andan önce yayımlanan haber hiçbir zaman alınmaz.
+# FEED_UNTIL ortam değişkeni (İstanbul saati, örn. 2026-11-28T18:00) verilirse o andan sonra yayımlananlar
+# bu çalışmada alınmaz ve görülmüş sayılmaz; sonraki çalışmada gelir. Normal çalışmada boştur.
 
 STRIP_PARAMS = [
     "utm_*", "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid",
@@ -54,7 +57,7 @@ ANTHROPIC_URL = "https://api.anthropic.com/v1"
 ANTHROPIC_VERSION = "2023-06-01"
 MODEL = "claude-sonnet-5-5"       # yoksa en güncel Sonnet seçilir
 MODEL_FAMILY = "sonnet"
-EFFORT = "medium"                 # "medium" ya da "high"; ölçümle belirlenecek
+EFFORT = "high"                   # 28.11.2026 testinde high ilk denemede geçti
 MAX_TOKENS = 32000                # Sonnet 5.5'te düşünme kapatılamıyor; düşünme + cevap bu sınırın içinde
 BATCH_SIZE = 80                   # Koordinatör'e bir çağrıda giden başlık sayısı
 EXISTING_EVENT_DAYS = 2           # existing_events: son kaç günde haber almış olaylar
@@ -740,6 +743,10 @@ def main() -> int:
     today = now.astimezone(tz).date()
     window_start = today - timedelta(days=WINDOW_DAYS - 1)
     tol = timedelta(minutes=FUTURE_TOLERANCE_MINUTES)
+    start_utc = datetime.fromisoformat(START_FROM).replace(tzinfo=tz).astimezone(timezone.utc)
+    until_env = os.environ.get("FEED_UNTIL", "").strip()
+    until_utc = datetime.fromisoformat(until_env).replace(tzinfo=tz).astimezone(timezone.utc) if until_env else None
+    later = 0
 
     state = load_state()
     prune(state, window_start)
@@ -774,8 +781,11 @@ def main() -> int:
             if when > now + tol:
                 when = now
             day = when.astimezone(tz).date()
-            if day < window_start:
+            if day < window_start or when < start_utc:
                 stats["old"] += 1
+                continue
+            if until_utc and when >= until_utc:
+                later += 1
                 continue
             keys = ["url:" + link] + ([f"id:{name}|{e['guid']}"] if e["guid"] else [])
             if any(k in seen for k in keys):
@@ -842,7 +852,8 @@ def main() -> int:
     for r in pending:
         k = r["section"] if r["status"] == "classified" else UNCLASSIFIED
         dist[k] = dist.get(k, 0) + 1
-    report += ["", f"Yeni haber: {len(new_items)} · Koordinatör'e giden: {len(pending)} · "
+    report += ["", (f"Sonraki çalışmaya bırakılan (FEED_UNTIL {until_env} sonrası): {later}" if until_utc else ""),
+               f"Yeni haber: {len(new_items)} · Koordinatör'e giden: {len(pending)} · "
                f"çağrı: {usage['calls']} · token: {usage['input_tokens']} girdi, {usage['output_tokens']} çıktı"
                + (f" · model: {_model_cache}" if _model_cache else "")]
     if dist:

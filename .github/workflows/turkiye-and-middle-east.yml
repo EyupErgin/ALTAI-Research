@@ -5,6 +5,11 @@ on:
   # schedule:
   #   - cron: "17 4,10,16,22 * * *"
   workflow_dispatch:
+    inputs:
+      until:
+        description: "İsteğe bağlı: bu andan (İstanbul, örn. 2026-11-28T18:00) sonra yayımlananları bu çalışmada alma"
+        type: string
+        default: ""
 
 concurrency:
   group: turkiye-and-middle-east
@@ -29,6 +34,7 @@ jobs:
       - name: Feed ve Koordinatör
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FEED_UNTIL: ${{ inputs.until }}
         run: python Turkiye-and-Middle-East/feed.py
 
       - name: Commit
