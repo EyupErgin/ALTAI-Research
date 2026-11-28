@@ -1,0 +1,28 @@
+# ALTAI Feed Katmanı · genel ayarlar
+# Kod değişmeden buradan yönetilir.
+
+timezone = "Europe/Istanbul"
+
+# Bugün dahil kaç günlük pencere tutulur. Tekrar kontrolü bu pencereye bakar;
+# yayın günü bu pencereden eski olan haber hiç yazılmaz.
+window_days = 8
+
+timeout_seconds = 20
+delay_seconds = 1.5
+user_agent = "ALTAI-Feed/1.0 (+https://github.com/EyupErgin/ALTAI-Research)"
+respect_robots = true
+
+# Yayın saati çekim anından bu kadar dakikadan fazla ilerideyse haber çekildiği güne yazılır.
+future_tolerance_minutes = 10
+
+# URL'den atılacak sorgu parametreleri. * joker karakterdir.
+strip_params = [
+  "utm_*", "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid",
+  "mc_cid", "mc_eid", "cmpid", "ito", "at_*", "_ga", "_gl", "ref_src",
+  "igshid", "ncid", "sr_share", "smid", "ocid", "taid", "mkt_tok", "traffic_source",
+]
+
+# Cephe kodu → çıktı klasörü. Yeni cephe: buraya bir satır + feeds/fronts/<KOD>/ altına
+# sources.csv ve keywords.txt.
+[fronts.OD]
+folder = "Turkiye-and-Middle-East"
