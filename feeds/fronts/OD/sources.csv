@@ -5,8 +5,8 @@ The National,rss,https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputTy
 The Times of Israel,sitemap,https://www.timesofisrael.com/news-sitemap.xml,evet,en,aktif,robots.txt /feed/ yolunu kapatıyor; Google News sitemap
 The Jerusalem Post,rss,https://www.jpost.com/rss/rssfeedsmiddleeastnews.aspx,evet,en,aktif,Middle East feed'i
 The Jerusalem Post,rss,https://www.jpost.com/rss/rssfeedsisraelnews.aspx,evet,en,aktif,Israel News feed'i
-Arab News,rss,https://www.arabnews.com/rss.xml,evet,en,aktif,Bulut IP'sine 403 verdi; Actions'ta denenecek
-Arab News,sitemap,https://www.arabnews.com/news-sitemap.xml,evet,en,alternatif,RSS çalışmazsa
+Arab News,rss,https://www.arabnews.com/rss.xml,evet,en,kapali,GitHub Actions'ta da HTTP 403 (28.11.2026 ölçümü)
+Arab News,sitemap,https://www.arabnews.com/news-sitemap.xml,evet,en,kapali,GitHub Actions'ta da HTTP 403 (28.11.2026 ölçümü)
 Anadolu Agency,rss,https://www.aa.com.tr/en/rss/default?cat=middle-east,evet,en,aktif,İngilizce Middle East feed'i
 Anadolu Agency,rss,https://www.aa.com.tr/en/rss/default?cat=turkiye,evet,en,aktif,İngilizce Türkiye feed'i
 Hürriyet Daily News,sitemap,https://www.hurriyetdailynews.com/sitemaps/newssitemap.xml,evet,en,aktif,RSS boş; Google News sitemap
@@ -23,7 +23,7 @@ Kurdistan24,sitemap,https://www.kurdistan24.net/en/sitemap.xml,hayır,en,aktif,R
 Alhurra,rss,https://alhurra.com/en/feed,hayır,en,aktif,İngilizce feed
 AGBI,rss,,hayır,en,kapali,Kullanım koşulları otomatik çekimi yazılı izne bağlıyor
 Iraq Business Desk,rss,,hayır,en,kapali,RSS ve sitemap yok
-Tehran Times,rss,https://www.tehrantimes.com/rss,hayır,en,aktif,Bulut IP'sinden bağlantı kesildi; Actions'ta denenecek
+Tehran Times,rss,https://www.tehrantimes.com/rss,hayır,en,aktif,
 The New Arab,sitemap,https://www.newarab.com/news-sitemap.xml,hayır,en,aktif,RSS 403; Google News sitemap
 Enab Baladi,rss,https://english.enabbaladi.net/feed/,hayır,en,aktif,
 Israeli Presidency,rss,https://www.president.gov.il/en/feed/,hayır,en,aktif,İngilizce feed
