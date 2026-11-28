@@ -84,68 +84,50 @@ SECTIONS = [
 IRRELEVANT = "Alakasız"
 UNCLASSIFIED = "Sınıflandırılmamış"
 VALID_SECTIONS = set(SECTIONS) | {IRRELEVANT}
-FILE_ORDER = SECTIONS + [UNCLASSIFIED]
+FILE_ORDER = SECTIONS  # Koordinatör çalışamazsa başlıklar gün dosyasına yazılmaz, sonraki çalışmada yeniden denenir
 
 # =============================================================================
 # Kaynaklar
-#   (ad, tür, adres, süzgeç, dil, aktif, not)
+#   (ad, tür, adres, dil, aktif, not)
 #   tür: "rss" (RSS 2.0, Atom, RDF) ya da "sitemap" (Google News sitemap)
-#   süzgeç: True ise Koordinatör çalışmadığında sadece anahtar kelimeye takılanlar
-#           "Sınıflandırılmamış" bölümüne girer
-#   dil: "en" ya da "tr" (Title Case kuralı)
+#   dil: "en" ya da "tr" (Title Case kuralı; başka dillerde harflere dokunulmaz)
 # =============================================================================
 
 SOURCES = [
-    ("Al Jazeera", "rss", "https://www.aljazeera.com/xml/rss/all.xml", True, "en", True, ""),
-    ("Gulf News", "rss", "https://gulfnews.com/stories.rss", True, "en", True, ""),
-    ("The National", "rss", "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml", True, "en", True, ""),
-    ("The Times of Israel", "sitemap", "https://www.timesofisrael.com/news-sitemap.xml", True, "en", True, "robots.txt /feed/ yolunu kapatıyor"),
-    ("The Jerusalem Post", "rss", "https://www.jpost.com/rss/rssfeedsmiddleeastnews.aspx", True, "en", True, "Middle East"),
-    ("The Jerusalem Post", "rss", "https://www.jpost.com/rss/rssfeedsisraelnews.aspx", True, "en", True, "Israel News"),
-    ("Anadolu Agency", "rss", "https://www.aa.com.tr/en/rss/default?cat=middle-east", True, "en", True, "Middle East"),
-    ("Anadolu Agency", "rss", "https://www.aa.com.tr/en/rss/default?cat=turkiye", True, "en", True, "Türkiye"),
-    ("Hürriyet Daily News", "sitemap", "https://www.hurriyetdailynews.com/sitemaps/newssitemap.xml", True, "en", True, "RSS boş"),
-    ("gCaptain", "rss", "https://gcaptain.com/feed/", True, "en", True, ""),
-    ("USNI News", "rss", "https://news.usni.org/feed", True, "en", True, ""),
-    ("Windward", "rss", "https://windward.ai/feed/", True, "en", True, ""),
-    ("Daily Sabah", "rss", "https://www.dailysabah.com/rss/world/mid-east", True, "en", True, "Mid-East"),
-    ("Iran International", "rss", "https://www.iranintl.com/en/feed", False, "en", True, ""),
-    ("Al-Monitor", "rss", "https://www.al-monitor.com/rss", False, "en", True, ""),
-    ("Middle East Eye", "rss", "https://www.middleeasteye.net/rss", False, "en", True, ""),
-    ("Kurdistan24", "sitemap", "https://www.kurdistan24.net/en/sitemap.xml", False, "en", True, ""),
-    ("Alhurra", "rss", "https://alhurra.com/en/feed", False, "en", True, "başlık iki boşlukta kesilir"),
-    ("Tehran Times", "rss", "https://www.tehrantimes.com/rss", False, "en", True, ""),
-    ("The New Arab", "sitemap", "https://www.newarab.com/news-sitemap.xml", False, "en", True, "RSS 403"),
-    ("Enab Baladi", "rss", "https://english.enabbaladi.net/feed/", False, "en", True, ""),
-    ("Israeli Presidency", "rss", "https://www.president.gov.il/en/feed/", False, "en", True, ""),
-    ("House of Saud", "rss", "https://houseofsaud.com/feed/", False, "en", True, ""),
-    ("Red Sea Futures", "rss", "https://redseafutures.substack.com/feed", False, "en", True, ""),
+    ("Al Jazeera", "rss", "https://www.aljazeera.com/xml/rss/all.xml", "en", True, ""),
+    ("Gulf News", "rss", "https://gulfnews.com/stories.rss", "en", True, ""),
+    ("The National", "rss", "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml", "en", True, ""),
+    ("The Times of Israel", "sitemap", "https://www.timesofisrael.com/news-sitemap.xml", "en", True, "robots.txt /feed/ yolunu kapatıyor"),
+    ("The Jerusalem Post", "rss", "https://www.jpost.com/rss/rssfeedsmiddleeastnews.aspx", "en", True, "Middle East"),
+    ("The Jerusalem Post", "rss", "https://www.jpost.com/rss/rssfeedsisraelnews.aspx", "en", True, "Israel News"),
+    ("Anadolu Agency", "rss", "https://www.aa.com.tr/en/rss/default?cat=middle-east", "en", True, "Middle East"),
+    ("Anadolu Agency", "rss", "https://www.aa.com.tr/en/rss/default?cat=turkiye", "en", True, "Türkiye"),
+    ("Hürriyet Daily News", "sitemap", "https://www.hurriyetdailynews.com/sitemaps/newssitemap.xml", "en", True, "RSS boş"),
+    ("gCaptain", "rss", "https://gcaptain.com/feed/", "en", True, ""),
+    ("USNI News", "rss", "https://news.usni.org/feed", "en", True, ""),
+    ("Windward", "rss", "https://windward.ai/feed/", "en", True, ""),
+    ("Daily Sabah", "rss", "https://www.dailysabah.com/rss/world/mid-east", "en", True, "Mid-East"),
+    ("Iran International", "rss", "https://www.iranintl.com/en/feed", "en", True, ""),
+    ("Al-Monitor", "rss", "https://www.al-monitor.com/rss", "en", True, ""),
+    ("Middle East Eye", "rss", "https://www.middleeasteye.net/rss", "en", True, ""),
+    ("Kurdistan24", "sitemap", "https://www.kurdistan24.net/en/sitemap.xml", "en", True, ""),
+    ("Alhurra", "rss", "https://alhurra.com/en/feed", "en", True, "başlık iki boşlukta kesilir"),
+    ("Tehran Times", "rss", "https://www.tehrantimes.com/rss", "en", True, ""),
+    ("The New Arab", "sitemap", "https://www.newarab.com/news-sitemap.xml", "en", True, "RSS 403"),
+    ("Enab Baladi", "rss", "https://english.enabbaladi.net/feed/", "en", True, ""),
+    ("Israeli Presidency", "rss", "https://www.president.gov.il/en/feed/", "en", True, ""),
+    ("House of Saud", "rss", "https://houseofsaud.com/feed/", "en", True, ""),
     # Kapalı
-    ("Arab News", "rss", "https://www.arabnews.com/rss.xml", True, "en", False, "GitHub Actions'ta da HTTP 403"),
-    ("AGBI", "rss", "", False, "en", False, "kullanım koşulları otomatik çekimi yazılı izne bağlıyor"),
-    ("Critical Threats (AEI/ISW)", "rss", "", False, "en", False, "RSS ve başlıklı sitemap yok"),
-    ("964 Media", "rss", "", False, "en", False, "RSS yok, sitemap başlıksız"),
-    ("Rudaw", "rss", "", False, "en", False, "RSS yok, sitemap başlıksız"),
-    ("Iraq Business Desk", "rss", "", False, "en", False, "RSS ve sitemap yok"),
+    ("Arab News", "rss", "https://www.arabnews.com/rss.xml", "en", False, "GitHub Actions'ta da HTTP 403"),
+    ("AGBI", "rss", "", "en", False, "kullanım koşulları otomatik çekimi yazılı izne bağlıyor"),
+    ("Critical Threats (AEI/ISW)", "rss", "", "en", False, "RSS ve başlıklı sitemap yok"),
+    ("964 Media", "rss", "", "en", False, "RSS yok, sitemap başlıksız"),
+    ("Rudaw", "rss", "", "en", False, "RSS yok, sitemap başlıksız"),
+    ("Iraq Business Desk", "rss", "", "en", False, "RSS ve sitemap yok"),
 ]
 
 # Başlığı iki (ya da daha fazla) boşluğun olduğu yerden kesilecek kaynaklar.
 CUT_AT_DOUBLE_SPACE = {"Alhurra"}
-
-# =============================================================================
-# Anahtar kelimeler (tam kelime, büyük/küçük harf duyarsız; -s, 's ve ’s de eşleşir)
-# =============================================================================
-
-KEYWORDS = [
-    "Türkiye", "Turkey", "Turkish", "Ankara", "Erdogan", "Erdoğan", "Fidan", "Iran", "Iranian",
-    "Tehran", "IRGC", "Hormuz", "Khamenei", "Israel", "Israeli", "IDF", "Netanyahu", "Gaza",
-    "West Bank", "Lebanon", "Lebanese", "Hezbollah", "Beirut", "Syria", "Syrian", "Damascus",
-    "Aleppo", "SDF", "Druze", "Iraq", "Iraqi", "Baghdad", "Erbil", "Kirkuk", "Kurdish", "Basra",
-    "Yemen", "Houthi", "Houthis", "Sanaa", "Hodeidah", "Red Sea", "Bab el-Mandeb", "Saudi",
-    "Riyadh", "Jeddah", "Yanbu", "UAE", "Emirates", "Abu Dhabi", "Qatar", "Doha", "Oman",
-    "Muscat", "Kuwait", "Bahrain", "Gulf", "Cyprus", "Aegean", "Eastern Mediterranean",
-    "Azerbaijan", "Armenia", "Baku", "Yerevan", "Tbilisi", "CENTCOM",
-]
 
 # =============================================================================
 # Title Case
@@ -270,20 +252,6 @@ def title_case(text: str, lang: str) -> str:
             new = _hyphen_parts(new, lang)
         out.append(lead + new + trail)
     return " ".join(out)
-
-
-def _fold(s: str) -> str:
-    return s.casefold().replace("ı", "i").replace("̇", "")
-
-
-_KW_RX = re.compile(
-    r"(?<!\w)(?:" + "|".join(sorted({re.escape(_fold(k)) for k in KEYWORDS}, key=len, reverse=True))
-    + r")(?:s|'s|’s)?(?!\w)"
-)
-
-
-def keyword_match(title: str) -> bool:
-    return bool(_KW_RX.search(_fold(title)))
 
 
 def clean_url(url: str) -> str:
@@ -688,9 +656,7 @@ def render(state: dict, window_start: date, today: date, tz: ZoneInfo) -> list[P
         days.setdefault(first["day"], {}).setdefault(info["section"], []).append((first["utc"], cols))
     for r in state["items"]:
         cols = [r["day"], hhmm(r), r["source"], r["title"], r["url"]]
-        if r["status"] == "unclassified" and (not r["filter"] or r["kw"]):
-            days.setdefault(r["day"], {}).setdefault(UNCLASSIFIED, []).append((r["utc"], cols))
-        elif r["status"] == "classified" and r["section"] == IRRELEVANT:
+        if r["status"] == "classified" and r["section"] == IRRELEVANT:
             oos.setdefault(r["day"], []).append((r["utc"], cols))
 
     def in_window(day: str) -> bool:
@@ -756,7 +722,7 @@ def main() -> int:
     report = [f"## Türkiye ve Ortadoğu · {now.astimezone(tz):%d.%m.%Y %H:%M} (İstanbul)", "",
               "| Kaynak | Okunan | Yeni | Tekrar | Pencere dışı | Hata |", "|---|---|---|---|---|---|"]
     new_items: list[dict] = []
-    for name, kind, url, filt, lang, active, _note in SOURCES:
+    for name, kind, url, lang, active, _note in SOURCES:
         if not active:
             continue
         stats = {"read": 0, "new": 0, "dup": 0, "old": 0}
@@ -796,7 +762,6 @@ def main() -> int:
             rec = {
                 "uid": str(uid_n), "day": day_str(day), "utc": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "source": name, "title": title_case(title, lang), "url": link, "keys": keys,
-                "filter": filt, "kw": keyword_match(title),
                 "status": "unclassified", "section": None, "event": None,
             }
             state["items"].append(rec)
@@ -857,7 +822,7 @@ def main() -> int:
                f"çağrı: {usage['calls']} · token: {usage['input_tokens']} girdi, {usage['output_tokens']} çıktı"
                + (f" · model: {_model_cache}" if _model_cache else "")]
     if dist:
-        report.append("Bölümler: " + " · ".join(f"{k} {dist[k]}" for k in FILE_ORDER + [IRRELEVANT] if k in dist))
+        report.append("Bölümler: " + " · ".join(f"{k} {dist[k]}" for k in FILE_ORDER + [IRRELEVANT, UNCLASSIFIED] if k in dist))
     if coord_errors:
         report.append("Koordinatör hataları: " + " | ".join(coord_errors[:3]))
     report.append(f"Değişen gün dosyası: {len(changed)}")
