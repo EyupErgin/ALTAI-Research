@@ -107,8 +107,6 @@ SOURCES = [
     ("AeroTime", "rss", "https://www.aerotime.aero/feed", "en", True, ""),
     ("Polsat News", "rss", "https://www.polsatnews.pl/rss/swiat.xml", "pl", True, "Świat"),
     ("Interia", "rss", "https://wydarzenia.interia.pl/feed", "pl", True, ""),
-    ("The Copenhagen Post", "rss", "https://cphpost.dk/feed/", "en", True, ""),
-    ("EUalive", "rss", "https://eualive.net/feed/", "en", True, ""),
     ("The Insider", "rss", "https://theins.press/en/feed", "en", True, ""),
     ("Meduza", "rss", "https://meduza.io/rss/en/all", "en", True, "English"),
     ("Sputnik", "rss", "https://sputnikglobe.com/export/rss2/archive/index.xml", "en", True, ""),

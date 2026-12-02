@@ -108,7 +108,6 @@ SOURCES = [
     ("Voennoe Delo", "rss", "https://voennoedelo.com/rss.xml", "ru", True, ""),
     ("h.ua", "rss", "https://en.h.ua/rss", "en", True, "English"),
     ("EA WorldView", "rss", "https://eaworldview.com/feed/", "en", True, ""),
-    ("The Wire Tap", "rss", "https://thechrissampson.substack.com/feed", "en", True, "Chris Sampson"),
     ("TWZ", "rss", "https://www.twz.com/feed", "en", True, ""),
     ("Naval News", "rss", "https://www.navalnews.com/feed/", "en", True, ""),
     ("Defence24", "rss", "https://defence24.com/_rss", "en", True, "English"),

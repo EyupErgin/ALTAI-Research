@@ -2,8 +2,8 @@ name: Europe and NATO
 
 on:
   # UTC 05:05, 11:05, 17:05, 23:05 = İstanbul 08:05, 14:05, 20:05, 02:05.
-  # schedule:
-  #   - cron: "5 5,11,17,23 * * *"
+  schedule:
+    - cron: "5 5,11,17,23 * * *"
   workflow_dispatch:
     inputs:
       until:
