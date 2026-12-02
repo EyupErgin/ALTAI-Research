@@ -49,7 +49,7 @@ START_FROM = "2026-11-28T12:00"   # İstanbul saati. Bu andan önce yayımlanan 
 STRIP_PARAMS = [
     "utm_*", "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid",
     "mc_cid", "mc_eid", "cmpid", "ito", "at_*", "_ga", "_gl", "ref_src",
-    "igshid", "ncid", "sr_share", "smid", "ocid", "taid", "mkt_tok", "traffic_source", "plink", "cooper", "rss",
+    "igshid", "ncid", "sr_share", "smid", "ocid", "taid", "mkt_tok", "traffic_source", "plink", "cooper", "rss", "origin",
 ]
 
 # Koordinatör
